@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Planner</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3E6259">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Karla:wght@400;500&display=swap');
+
+  :root {
+    --paper: #FAF7F2;
+    --ink: #2B2A28;
+    --rule: #D8D2C6;
+    --accent: #3E6259;
+    --accent-soft: #E4EDE9;
+    --pin: #B5563E;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #EDE8DF;
+    font-family: 'Karla', sans-serif;
+    color: var(--ink);
+    padding: 24px 12px 60px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .sheet {
+    background: var(--paper);
+    width: 100%;
+    max-width: 720px;
+    border-radius: 4px;
+    padding: 32px 28px 40px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 12px 30px rgba(0,0,0,0.06);
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 30px;
+    margin: 0;
+    letter-spacing: 0.5px;
+  }
+
+  .date-field {
+    text-align: right;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6b6660;
+  }
+
+  .date-field input {
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    font-family: 'Karla', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    padding: 2px 0;
+    width: 160px;
+  }
+
+  h2.section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin: 0 0 10px;
+    font-weight: 500;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 30px;
+  }
+
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .block { margin-bottom: 26px; }
+
+  .weather-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .weather-row label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    border: 1px solid var(--rule);
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .weather-row input { accent-color: var(--accent); }
+
+  ul.tasklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ul.tasklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--rule);
+    padding: 7px 0;
+  }
+  ul.tasklist li input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  ul.tasklist li input[type="text"] {
+    border: none;
+    background: transparent;
+    font-family: 'Karla', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    padding: 2px 0;
+  }
+  ul.tasklist li input[type="text"]:focus { outline: none; }
+
+  .schedule { display: flex; flex-direction: column; }
+  .hour-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 22px;
+    gap: 8px;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+  }
+  .hour-row .time-input {
+    font-size: 12px;
+    color: #6b6660;
+    padding: 6px 0;
+    border: none;
+    background: transparent;
+    font-family: 'Karla', sans-serif;
+    width: 100%;
+  }
+  .hour-row .time-input:focus { outline: none; color: var(--ink); }
+  .hour-row .task-input {
+    border: none;
+    background: transparent;
+    font-family: 'Karla', sans-serif;
+    font-size: 14px;
+    padding: 6px 0;
+    width: 100%;
+  }
+  .hour-row .task-input:focus { outline: none; }
+  .hour-row .remove-row {
+    border: none;
+    background: transparent;
+    color: #b9b3a7;
+    font-size: 15px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 6px 0;
+  }
+  .hour-row .remove-row:hover { color: var(--pin); }
+
+  .add-row-btn {
+    margin-top: 10px;
+    border: 1px dashed var(--rule);
+    background: transparent;
+    color: var(--accent);
+    font-family: 'Karla', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+  }
+  .add-row-btn:hover { background: var(--accent-soft); }
+
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 4px;
+  }
+  .card {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 12px;
+    background: var(--accent-soft);
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .card textarea, .card input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: 'Karla', sans-serif;
+    font-size: 14px;
+    resize: none;
+  }
+  .card textarea:focus, .card input:focus { outline: none; }
+
+  .meals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .meals div {
+    padding: 10px;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .meals div:nth-child(2n) { border-right: none; }
+  .meals div:nth-child(3), .meals div:nth-child(4) { border-bottom: none; }
+  .meals label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #6b6660; }
+  .meals input {
+    width: 100%; border: none; background: transparent;
+    font-family: 'Karla', sans-serif; font-size: 13px; margin-top: 4px;
+  }
+  .meals input:focus { outline: none; }
+
+  .tracker-row { display: flex; align-items: center; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+  .tracker-row .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); width: 100%; margin-bottom: 4px; }
+  .icons { display: flex; gap: 8px; }
+  .icons label {
+    width: 30px; height: 30px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 15px;
+    background: white;
+  }
+  .icons input { display: none; }
+  .icons input:checked + span { color: var(--accent); }
+  .icons label:has(input:checked) {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .icons label:has(input:checked) span { filter: brightness(0) invert(1); }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #a49f95;
+    margin-top: 30px;
+  }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .sheet { box-shadow: none; max-width: 100%; }
+    .footer-note { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="head">
+      <h1>Daily Planner</h1>
+      <div class="date-field">
+        Date
+        <input type="text" placeholder="26 July 2026" data-key="date">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="block">
+          <h2 class="section-title">Weather</h2>
+          <div class="weather-row">
+            <label><input type="checkbox" data-key="weather-sunny">☀️ Sunny</label>
+            <label><input type="checkbox" data-key="weather-cloudy">⛅ Cloudy</label>
+            <label><input type="checkbox" data-key="weather-rainy">🌧️ Rainy</label>
+            <label><input type="checkbox" data-key="weather-windy">💨 Windy</label>
+            <label><input type="checkbox" data-key="weather-cold">❄️ Cold</label>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2 class="section-title">3 Priorities</h2>
+          <ul class="tasklist" id="priorities"></ul>
+        </div>
+
+        <div class="block">
+          <h2 class="section-title">To-Do List</h2>
+          <ul class="tasklist" id="todo"></ul>
+        </div>
+
+        <div class="block">
+          <h2 class="section-title">Things To Get Done</h2>
+          <ul class="tasklist" id="things"></ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="block">
+          <h2 class="section-title">Plans &amp; Schedule</h2>
+          <div class="schedule" id="schedule"></div>
+          <button class="add-row-btn" onclick="addScheduleRow('', '', true)">+ Add time slot</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div>
+        <div class="card" style="margin-bottom:12px;">
+          <h3>Money In</h3>
+          <input type="text" placeholder="₹ ..." data-key="money-in">
+        </div>
+        <div class="card">
+          <h3>Money Out</h3>
+          <input type="text" placeholder="₹ ..." data-key="money-out">
+        </div>
+      </div>
+      <div class="card">
+        <h3>Comment</h3>
+        <textarea rows="4" placeholder="Notes for the day..." data-key="comment"></textarea>
+      </div>
+    </div>
+
+    <div class="block" style="margin-top:20px;">
+      <h2 class="section-title">Meals</h2>
+      <div class="meals">
+        <div><label>Breakfast</label><input type="text" data-key="meal-breakfast"></div>
+        <div><label>Lunch</label><input type="text" data-key="meal-lunch"></div>
+        <div><label>Dinner</label><input type="text" data-key="meal-dinner"></div>
+        <div><label>Snacks</label><input type="text" data-key="meal-snacks"></div>
+      </div>
+    </div>
+
+    <div class="tracker-row">
+      <div class="label">Water</div>
+      <div class="icons">
+        <label><input type="checkbox" data-key="water-1"><span>💧</span></label>
+        <label><input type="checkbox" data-key="water-2"><span>💧</span></label>
+        <label><input type="checkbox" data-key="water-3"><span>💧</span></label>
+        <label><input type="checkbox" data-key="water-4"><span>💧</span></label>
+        <label><input type="checkbox" data-key="water-5"><span>💧</span></label>
+        <label><input type="checkbox" data-key="water-6"><span>💧</span></label>
+      </div>
+    </div>
+
+    <div class="tracker-row">
+      <div class="label">Mood</div>
+      <div class="icons">
+        <label><input type="radio" name="mood" data-key="mood" value="great"><span>😄</span></label>
+        <label><input type="radio" name="mood" data-key="mood" value="good"><span>🙂</span></label>
+        <label><input type="radio" name="mood" data-key="mood" value="okay"><span>😐</span></label>
+        <label><input type="radio" name="mood" data-key="mood" value="low"><span>😕</span></label>
+        <label><input type="radio" name="mood" data-key="mood" value="rough"><span>😫</span></label>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Saved automatically on this device. <button class="add-row-btn" style="display:inline;width:auto;padding:6px 12px;" onclick="clearAll()">Clear all</button>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'daily-planner-data';
+
+  function makeTaskItems(id, count) {
+    const ul = document.getElementById(id);
+    for (let i = 0; i < count; i++) {
+      const li = document.createElement('li');
+      li.innerHTML = `<input type="checkbox" data-key="${id}-check-${i}"><input type="text" placeholder="..." data-key="${id}-text-${i}">`;
+      ul.appendChild(li);
+    }
+  }
+  makeTaskItems('priorities', 3);
+  makeTaskItems('todo', 5);
+  makeTaskItems('things', 4);
+
+  const hours = ['6 AM','7 AM','8 AM','9 AM','10 AM','11 AM','12 PM','1 PM','2 PM','3 PM','4 PM','5 PM','6 PM','7 PM','8 PM','9 PM','10 PM'];
+  const schedule = document.getElementById('schedule');
+  let scheduleCounter = 0;
+
+  function addScheduleRow(timeValue, taskValue, autoSave) {
+    const idx = scheduleCounter++;
+    const row = document.createElement('div');
+    row.className = 'hour-row';
+    row.innerHTML = `
+      <input type="text" class="time-input" value="${timeValue || ''}" placeholder="time" data-key="sched-time-${idx}">
+      <input type="text" class="task-input" placeholder="" value="${taskValue || ''}" data-key="sched-task-${idx}">
+      <button class="remove-row" onclick="this.parentElement.remove(); saveAll();" title="Delete row">✕</button>
+    `;
+    schedule.appendChild(row);
+    attachSaveListeners(row);
+    if (autoSave) saveAll();
+  }
+
+  hours.forEach(h => addScheduleRow(h, ''));
+
+  function attachSaveListeners(container) {
+    container.querySelectorAll('[data-key]').forEach(el => {
+      const evt = (el.type === 'checkbox' || el.type === 'radio') ? 'change' : 'input';
+      el.addEventListener(evt, saveAll);
+    });
+  }
+
+  function saveAll() {
+    const data = { schedule: [] };
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const key = el.dataset.key;
+      if (key.startsWith('sched-')) return; // handled separately below
+      if (el.type === 'checkbox') data[key] = el.checked;
+      else if (el.type === 'radio') { if (el.checked) data[key] = el.value; }
+      else data[key] = el.value;
+    });
+    // Save schedule rows in order, with their live time/task pairing
+    document.querySelectorAll('#schedule .hour-row').forEach(row => {
+      const time = row.querySelector('.time-input').value;
+      const task = row.querySelector('.task-input').value;
+      data.schedule.push({ time, task });
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function loadAll() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    let data;
+    try { data = JSON.parse(raw); } catch (e) { return; }
+
+    // Restore schedule rows exactly as saved (rebuild from scratch)
+    if (data.schedule && data.schedule.length) {
+      schedule.innerHTML = '';
+      scheduleCounter = 0;
+      data.schedule.forEach(r => addScheduleRow(r.time, r.task));
+    }
+
+    // Restore everything else
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const key = el.dataset.key;
+      if (key.startsWith('sched-')) return;
+      if (!(key in data)) return;
+      if (el.type === 'checkbox') el.checked = data[key];
+      else if (el.type === 'radio') el.checked = (data[key] === el.value);
+      else el.value = data[key];
+    });
+  }
+
+  function clearAll() {
+    if (!confirm('Clear everything you\'ve written today?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  attachSaveListeners(document);
+  loadAll();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
